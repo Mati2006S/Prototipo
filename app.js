@@ -1,0 +1,533 @@
+// Mock Data for initial tags and matches
+const APP_DATA = {
+    tags: [
+        { id: 'ansiedad', label: 'Ansiedad' },
+        { id: 'estres', label: 'Estrés' },
+        { id: 'depresion', label: 'Depresión' },
+        { id: 'soledad', label: 'Soledad' },
+        { id: 'desahogo', label: 'Desahogo General' },
+        { id: 'duelo', label: 'Duelo' },
+        { id: 'autoestima', label: 'Autoestima' }
+    ],
+    matches: [
+        {
+            id: 1,
+            title: 'Siento que no avanzo',
+            body: 'Últimamente me siento estancado en mi trabajo y en mis relaciones. No sé cómo salir de este ciclo...',
+            tags: ['Ansiedad', 'Estrés'],
+            type: 'community',
+            date: 'Hace 2 horas',
+            author: 'Anónimo'
+        },
+        {
+            id: 2,
+            title: 'Respuesta de Dr. Ramírez',
+            body: 'Hola. He leído tu carta sobre la dificultad para dormir. Es completamente normal bajo estrés extremo. Te sugiero intentar...',
+            tags: ['Estrés', 'Salud'],
+            type: 'professional',
+            date: 'Hace 1 día',
+            author: 'Dr. Ramírez (Psicólogo Clínico)'
+        }
+    ],
+    inbox: [],
+    sentLetters: []
+};
+
+// Main App Logic
+const app = {
+    currentView: 'home',
+    
+    init() {
+        this.initTheme();
+        this.renderTags();
+        this.renderMatches();
+        this.renderInbox();
+        this.renderSent();
+        this.setupEventListeners();
+        this.updateBadge();
+    },
+
+    // Theme Management
+    initTheme() {
+        const savedTheme = localStorage.getItem('dearSomeoneTheme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            this.updateThemeIcon(savedTheme);
+            const nav = document.getElementById('mainNavbar');
+            if (nav) nav.setAttribute('data-bs-theme', savedTheme);
+        }
+    },
+
+    toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        document.documentElement.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('dearSomeoneTheme', newTheme);
+        this.updateThemeIcon(newTheme);
+        
+        const nav = document.getElementById('mainNavbar');
+        if (nav) nav.setAttribute('data-bs-theme', newTheme);
+    },
+
+    updateThemeIcon(theme) {
+        const icon = document.getElementById('themeIcon');
+        const btn = document.getElementById('themeToggleBtn');
+        if (icon) {
+            if (theme === 'light') {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                btn.classList.remove('text-white');
+                btn.classList.add('text-dark');
+            } else {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                btn.classList.remove('text-dark');
+                btn.classList.add('text-white');
+            }
+        }
+    },
+
+    showToast(toastId) {
+        const toastEl = document.getElementById(toastId);
+        if (toastEl) {
+            toastEl.classList.add('show');
+            setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, 5000);
+        }
+    },
+
+    // Navigation System
+    navigate(viewId) {
+        // Hide all views
+        document.querySelectorAll('.view-section').forEach(section => {
+            section.classList.remove('active');
+            // Small delay to allow fade out, then display none
+            setTimeout(() => {
+                if(!section.classList.contains('active')) section.classList.add('d-none');
+            }, 300);
+        });
+
+        // Update nav links
+        document.querySelectorAll('.nav-link, .mobile-bottom-nav .nav-item').forEach(link => {
+            link.classList.remove('active');
+        });
+        
+        const activeLink = document.getElementById(`nav-${viewId}`);
+        if(activeLink) activeLink.classList.add('active');
+
+        const activeMobileLink = document.getElementById(`mob-nav-${viewId}`);
+        if(activeMobileLink) activeMobileLink.classList.add('active');
+
+        // Show target view
+        const targetView = document.getElementById(viewId);
+        targetView.classList.remove('d-none');
+        // Small delay to trigger fade in after display block is applied
+        setTimeout(() => {
+            targetView.classList.add('active');
+        }, 50);
+
+        this.currentView = viewId;
+        
+        // Close mobile navbar if open
+        const navbarCollapse = document.getElementById('navbarNav');
+        if (navbarCollapse && navbarCollapse.classList.contains('show')) {
+            const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse);
+            if (bsCollapse) bsCollapse.hide();
+        }
+        
+        if(viewId === 'matches') {
+            this.renderMatches();
+        } else if (viewId === 'inbox') {
+            this.renderInbox();
+            // Clear notification badge when viewing inbox
+            const badge = document.getElementById('notification-badge');
+            if(badge) {
+                badge.classList.add('d-none');
+                badge.textContent = '0';
+            }
+        } else if (viewId === 'sent') {
+            this.renderSent();
+        }
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    // Render Tags in Compose Form
+    renderTags() {
+        const container = document.getElementById('tagContainer');
+        if (!container) return;
+        
+        container.innerHTML = APP_DATA.tags.map(tag => `
+            <div class="tag-checkbox-wrapper">
+                <input type="checkbox" id="tag_${tag.id}" value="${tag.label}" name="tags">
+                <label for="tag_${tag.id}">${tag.label}</label>
+            </div>
+        `).join('');
+    },
+
+    // Handle Form Submission
+    setupEventListeners() {
+        const form = document.getElementById('letterForm');
+        if(form) {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.handleLetterSubmit();
+            });
+        }
+
+        // Tab filters in Matches
+        document.querySelectorAll('#matchTabs .nav-link').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('#matchTabs .nav-link').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                this.renderMatches(e.target.getAttribute('data-filter'));
+            });
+        });
+
+        // Reply Form Submission
+        const customReplyForm = document.getElementById('customReplyForm');
+        if(customReplyForm) {
+            customReplyForm.addEventListener('submit', (e) => {
+                this.handleCustomReplySubmit(e);
+            });
+        }
+    },
+
+    handleLetterSubmit() {
+        const title = document.getElementById('letterTitle').value || 'Sin título';
+        const body = document.getElementById('letterBody').value;
+        const selectedTagsInputs = document.querySelectorAll('input[name="tags"]:checked');
+        const selectedTags = Array.from(selectedTagsInputs).map(input => input.value);
+        const recipient = document.querySelector('input[name="recipient"]:checked').value;
+        const visibility = document.querySelector('input[name="visibility"]:checked').value;
+
+        if(selectedTags.length === 0) {
+            alert('Por favor selecciona al menos una etiqueta para que podamos conectarte adecuadamente.');
+            return;
+        }
+
+        // Show Loading Overlay
+        const overlay = document.getElementById('matchingOverlay');
+        const titleEl = document.getElementById('matchingTitle');
+        const subtitleEl = document.getElementById('matchingSubtitle');
+        
+        overlay.classList.remove('d-none');
+        overlay.classList.add('d-flex');
+
+        // Simulate Match Process Animation
+        setTimeout(() => {
+            titleEl.textContent = '¡Carta Enviada!';
+            subtitleEl.textContent = recipient === 'community' 
+                ? 'Hemos conectado tu carta con la comunidad de manera ' + (visibility === 'public' ? 'pública' : 'privada') + '.' 
+                : 'Tu carta ha sido enviada al profesional de manera segura.';
+            
+            // Guardamos la carta enviada en la lista de "Mis Cartas"
+            const sentLetter = {
+                id: Date.now(),
+                title: title,
+                body: body,
+                tags: selectedTags,
+                type: recipient,
+                visibility: visibility,
+                date: 'Justo ahora',
+                author: 'Tú'
+            };
+            APP_DATA.sentLetters.unshift(sentLetter);
+
+            // Si es pública, la publicamos también en el feed de la Comunidad para que otros la vean
+            if(visibility === 'public') {
+                const publicMatch = { ...sentLetter, author: 'Usuario Anónimo' }; // Para que se vea como si fuera de alguien anónimo en el feed
+                APP_DATA.matches.unshift(publicMatch);
+            }
+            
+            setTimeout(() => {
+                // Reset form
+                document.getElementById('letterForm').reset();
+                titleEl.textContent = 'Buscando el match perfecto...';
+                subtitleEl.textContent = 'Analizando etiquetas de la carta.';
+                
+                // Hide overlay and navigate to Home or Inbox to wait for the response
+                overlay.classList.add('d-none');
+                overlay.classList.remove('d-flex');
+                
+                this.navigate('home');
+
+                // Show Toast Notification that a message has been sent successfully
+                this.showToast('newLetterToast');
+                
+                // Simulate an incoming private message after a short delay
+                this.simulateIncomingMessage(title);
+                
+            }, 2000);
+
+        }, 2500);
+    },
+
+    simulateIncomingMessage(relatedTitle) {
+        setTimeout(() => {
+            const privateMessage = {
+                id: Date.now(),
+                title: `Nuevo mensaje directo sobre: ${relatedTitle}`,
+                body: `Hola, me conmovió mucho lo que escribiste y quería responderte por privado. Sé lo difícil que es pasar por esto. Si alguna vez necesitas hablar, aquí estoy.`,
+                tags: ['Mensaje Privado'],
+                type: 'private',
+                date: 'Justo ahora',
+                author: 'Usuario Empático'
+            };
+
+            APP_DATA.inbox.unshift(privateMessage);
+            
+            // Show Toast Notification
+            this.showToast('replyToast');
+
+            // Update Notification Badge
+            const badge = document.getElementById('notification-badge');
+            if(badge) {
+                badge.classList.remove('d-none');
+                let currentCount = parseInt(badge.textContent) || 0;
+                badge.textContent = currentCount + 1;
+            }
+
+            // Re-render inbox if we are currently on the inbox view
+            if(this.currentView === 'inbox') {
+                this.renderInbox();
+            }
+        }, 5000); // 5 seconds after sending
+    },
+
+    // Render Matches List
+    renderMatches(filter = 'all') {
+        const container = document.getElementById('matchesContainer');
+        if(!container) return;
+
+        const filteredMatches = APP_DATA.matches.filter(m => filter === 'all' || m.type === filter);
+
+        if(filteredMatches.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="fa-regular fa-folder-open display-1 text-secondary opacity-25 mb-3"></i>
+                    <h4 class="text-secondary">No hay cartas en esta categoría</h4>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = filteredMatches.map(match => `
+            <div class="col-md-6 mb-4">
+                <div class="card glass-panel h-100 match-card border-0">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-soft-primary p-2 rounded-circle">
+                                    <i class="fa-solid ${match.type === 'community' ? 'fa-users text-primary' : 'fa-user-doctor text-info'}"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold text-white">${match.author}</h6>
+                                    <small class="text-secondary">${match.date}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <h5 class="card-title fw-bold text-light">${match.title}</h5>
+                        <p class="card-text text-secondary line-clamp-3">${match.body}</p>
+                        
+                        ${match.replies && match.replies.length > 0 ? `
+                        <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                            <h6 class="text-secondary fs-7 mb-3"><i class="fa-solid fa-comments me-2"></i>Tus comentarios:</h6>
+                            ${match.replies.map(reply => `
+                                <div class="bg-dark bg-opacity-25 rounded p-3 mb-2 border border-secondary border-opacity-25">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <small class="fw-bold text-primary">${reply.author}</small>
+                                        <small class="text-secondary" style="font-size: 0.7rem">${reply.date}</small>
+                                    </div>
+                                    <p class="mb-0 text-light small">${reply.body}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="card-footer bg-transparent border-top border-secondary border-opacity-25 p-4 pt-3 d-flex justify-content-between align-items-center">
+                        <div class="d-flex flex-wrap gap-2">
+                            ${match.tags.map(tag => `<span class="card-tag">${tag}</span>`).join('')}
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="app.openReplyModal(${match.id})">
+                            <i class="fa-solid fa-reply me-1"></i> Responder
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    openReplyModal(matchId) {
+        let match = APP_DATA.matches.find(m => m.id === matchId);
+        if(!match) {
+            match = APP_DATA.inbox.find(m => m.id === matchId);
+        }
+        if(!match) return;
+
+        document.getElementById('customReplyToMatchId').value = matchId;
+        document.getElementById('customReplyModalOriginalText').textContent = `"${match.body.substring(0, 100)}..."`;
+        document.getElementById('customReplyBody').value = '';
+
+        const modal = document.getElementById('customReplyModal');
+        modal.classList.remove('d-none');
+        setTimeout(() => modal.classList.add('active'), 10);
+    },
+
+    closeCustomModal() {
+        const modal = document.getElementById('customReplyModal');
+        modal.classList.remove('active');
+        setTimeout(() => modal.classList.add('d-none'), 300);
+    },
+
+    handleCustomReplySubmit(e) {
+        e.preventDefault();
+        
+        const matchId = document.getElementById('customReplyToMatchId').value;
+        const replyBody = document.getElementById('customReplyBody').value;
+        let match = APP_DATA.matches.find(m => m.id == matchId) || APP_DATA.inbox.find(m => m.id == matchId);
+
+        if (match) {
+            if (!match.replies) match.replies = [];
+            match.replies.push({
+                body: replyBody,
+                author: 'Tú',
+                date: 'Justo ahora'
+            });
+
+            // If it's an inbox message, it also needs replies array.
+            if (this.currentView === 'matches') this.renderMatches();
+            if (this.currentView === 'inbox') this.renderInbox();
+        }
+
+        this.closeCustomModal();
+
+        // Simulate sending reply
+        setTimeout(() => {
+            alert(`Tu respuesta ha sido enviada con éxito. Llegará a su buzón privado.`);
+        }, 300);
+    },
+
+    showToast(toastId) {
+        const toast = document.getElementById(toastId);
+        if (toast) {
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    },
+
+    // Render Inbox Messages
+    renderInbox() {
+        const container = document.getElementById('inboxContainer');
+        if(!container) return;
+
+        if(APP_DATA.inbox.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="fa-solid fa-inbox display-1 text-secondary opacity-25 mb-3"></i>
+                    <h4 class="text-secondary">Tu buzón está vacío</h4>
+                    <p class="text-secondary">Aquí recibirás los mensajes directos y respuestas privadas.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = APP_DATA.inbox.map(msg => `
+            <div class="col-12 mb-3">
+                <div class="card glass-panel match-card border-0">
+                    <div class="card-body p-4 d-flex gap-4 align-items-start flex-column flex-md-row">
+                        <div class="bg-soft-primary p-3 rounded-circle shrink-0">
+                            <i class="fa-solid fa-envelope text-info fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="mb-0 fw-bold text-white">${msg.author}</h6>
+                                <small class="text-secondary">${msg.date}</small>
+                            </div>
+                            <h5 class="card-title fw-bold text-light">${msg.title}</h5>
+                            <p class="card-text text-secondary mb-0">${msg.body}</p>
+                            
+                            ${msg.replies && msg.replies.length > 0 ? `
+                            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 w-100">
+                                <h6 class="text-secondary fs-7 mb-3"><i class="fa-solid fa-comments me-2"></i>Tus comentarios:</h6>
+                                ${msg.replies.map(reply => `
+                                    <div class="bg-dark bg-opacity-25 rounded p-3 mb-2 border border-secondary border-opacity-25">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <small class="fw-bold text-primary">${reply.author}</small>
+                                            <small class="text-secondary" style="font-size: 0.7rem">${reply.date}</small>
+                                        </div>
+                                        <p class="mb-0 text-light small">${reply.body}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            ` : ''}
+
+                            <div class="mt-3 text-end w-100">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="app.openReplyModal(${msg.id})">
+                                    <i class="fa-solid fa-reply me-1"></i> Responder
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    // Render Sent Letters
+    renderSent() {
+        const container = document.getElementById('sentContainer');
+        if(!container) return;
+
+        if(APP_DATA.sentLetters.length === 0) {
+            container.innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <i class="fa-solid fa-paper-plane display-1 text-secondary opacity-25 mb-3"></i>
+                    <h4 class="text-secondary">No has enviado ninguna carta</h4>
+                    <p class="text-secondary">Escribe lo que sientes para conectarte con la comunidad.</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = APP_DATA.sentLetters.map(letter => `
+            <div class="col-md-6 mb-4">
+                <div class="card glass-panel h-100 match-card border-0 opacity-75">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="bg-soft-primary p-2 rounded-circle">
+                                    <i class="fa-solid fa-paper-plane text-success"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold text-white">Enviada a: ${letter.type === 'community' ? 'Comunidad' : 'Profesional'}</h6>
+                                    <small class="text-secondary">${letter.date} • ${letter.visibility === 'public' ? '<i class="fa-solid fa-eye text-success"></i> Pública' : '<i class="fa-solid fa-eye-slash text-warning"></i> Privada'}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <h5 class="card-title fw-bold text-light">${letter.title}</h5>
+                        <p class="card-text text-secondary line-clamp-3">${letter.body}</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top border-secondary border-opacity-25 p-4 pt-3">
+                        <div class="d-flex flex-wrap gap-2">
+                            ${letter.tags.map(tag => `<span class="card-tag">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    updateBadge() {
+        const badge = document.getElementById('match-count');
+        if(badge) badge.textContent = APP_DATA.matches.length;
+    }
+};
+
+// Initialize App
+document.addEventListener('DOMContentLoaded', () => {
+    app.init();
+});

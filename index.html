@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DearSomeone | Comunidad de Desahogo y Terapia Alternativa</title>
+    <meta name="description" content="Una plataforma segura para expresar tus emociones, escribir cartas de desahogo y conectar con una comunidad empática o profesionales de la salud mental.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Animation Elements -->
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg glass-nav fixed-top" id="mainNavbar" data-bs-theme="dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" onclick="app.navigate('home')">
+                <i class="fa-solid fa-feather-pointed text-primary-glow"></i>
+                <span class="gradient-text">DearSomeone</span>
+            </a>
+            <div class="d-flex align-items-center gap-3 ms-auto me-lg-0 order-lg-3">
+                <button id="themeToggleBtn" class="btn btn-link text-decoration-none p-0 text-white" onclick="app.toggleTheme()" title="Cambiar tema">
+                    <i class="fa-solid fa-sun fs-5" id="themeIcon"></i>
+                </button>
+                <div class="user-avatar d-none d-lg-block">
+                    <img src="https://ui-avatars.com/api/?name=Usuario&background=random&color=fff" alt="Perfil" class="rounded-circle" width="40" height="40">
+                </div>
+            </div>
+            
+            <div class="collapse navbar-collapse d-none d-lg-flex order-lg-2" id="navbarNav">
+                <ul class="navbar-nav ms-auto me-lg-4 gap-2 mt-3 mt-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" id="nav-home" onclick="app.navigate('home')">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-compose" onclick="app.navigate('compose')">Escribir Carta</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-matches" onclick="app.navigate('matches')">Comunidad <span class="badge bg-primary rounded-pill d-none" id="match-count">0</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-inbox" onclick="app.navigate('inbox')">
+                            Buzón Privado <span class="badge bg-danger rounded-pill d-none" id="notification-badge">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-sent" onclick="app.navigate('sent')">Mis Cartas</a>
+                    </li>
+                    <li class="nav-item d-lg-none mt-2 pt-2 border-top border-secondary border-opacity-25">
+                        <a class="nav-link d-flex align-items-center gap-2" href="#">
+                            <img src="https://ui-avatars.com/api/?name=Usuario&background=random&color=fff" alt="Perfil" class="rounded-circle" width="30" height="30">
+                            Mi Perfil
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container main-content mt-5 pt-5">
+        
+        <!-- SECTION: Home / Landing -->
+        <section id="home" class="view-section active fade-in">
+            <div class="row align-items-center min-vh-75 py-5">
+                <div class="col-lg-6 mb-5 mb-lg-0 z-index-1">
+                    <span class="badge bg-soft-primary text-primary-glow mb-3 py-2 px-3 rounded-pill border border-primary border-opacity-25">Terapia Alternativa y Comunidad</span>
+                    <h1 class="display-3 fw-bold mb-4 line-height-tight">
+                        Un espacio seguro para <span class="gradient-text">desahogarte</span>
+                    </h1>
+                    <p class="lead text-secondary mb-5">
+                        Escribe lo que sientes sin filtros. Tus cartas pueden ser enviadas de forma anónima a personas que están pasando por lo mismo, o de manera directa a un profesional de la salud mental.
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                        <button class="btn btn-primary btn-glow btn-lg px-4 rounded-pill" onclick="app.navigate('compose')">
+                            <i class="fa-solid fa-pen-nib me-2"></i> Escribir mi primera carta
+                        </button>
+                        <button class="btn btn-outline-light glass-btn btn-lg px-4 rounded-pill" onclick="app.navigate('matches')">
+                            <i class="fa-solid fa-envelope-open-text me-2"></i> Ver cartas recibidas
+                        </button>
+                    </div>
+                    
+                    <div class="mt-5 d-flex align-items-center gap-4 text-muted small">
+                        <div><i class="fa-solid fa-shield-halved text-success me-2"></i> 100% Anónimo</div>
+                        <div><i class="fa-solid fa-user-doctor text-info me-2"></i> Profesionales Verificados</div>
+                    </div>
+                </div>
+                <div class="col-lg-6 position-relative z-index-1">
+                    <div class="hero-image-wrapper glass-panel p-4 rounded-4">
+                        <div class="illustration-placeholder d-flex flex-column justify-content-center align-items-center text-center h-100 min-h-300">
+                             <i class="fa-solid fa-heart-pulse text-primary opacity-50 display-1 mb-3"></i>
+                             <h4 class="text-white">Conecta emocionalmente</h4>
+                             <p class="text-secondary small max-w-75">Tu carta será leída por alguien que realmente puede entenderte o ayudarte.</p>
+                        </div>
+                    </div>
+                    <!-- Floating abstract UI elements -->
+                    <div class="floating-card glass-panel p-3 rounded-3 position-absolute top-0 start-0 translate-middle-x mt-4 ms-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-tags text-warning"></i>
+                            <span class="small fw-bold">Match por Etiquetas</span>
+                        </div>
+                    </div>
+                    <div class="floating-card floating-card-delay glass-panel p-3 rounded-3 position-absolute bottom-0 end-0 translate-middle-x mb-4 me-4">
+                         <div class="d-flex align-items-center gap-2">
+                            <div class="spinner-grow spinner-grow-sm text-success" role="status"></div>
+                            <span class="small fw-bold">Profesionales activos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Compose Letter -->
+        <section id="compose" class="view-section d-none fade-in">
+            <div class="row justify-content-center py-5">
+                <div class="col-lg-8">
+                    <div class="text-center mb-5">
+                        <h2 class="fw-bold">Libera tus pensamientos</h2>
+                        <p class="text-secondary">Escribe lo que tienes en mente. Todo lo que pongas aquí es un paso hacia sentirte mejor.</p>
+                    </div>
+
+                    <div class="glass-panel rounded-4 p-4 p-md-5">
+                        <form id="letterForm">
+                            <div class="mb-4">
+                                <label for="letterTitle" class="form-label fw-medium text-light">Título (Opcional)</label>
+                                <input type="text" class="form-control form-control-glass bg-transparent text-white border-secondary" id="letterTitle" placeholder="Ej: Hoy ha sido un día difícil...">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="letterBody" class="form-label fw-medium text-light">Tu carta <span class="text-danger">*</span></label>
+                                <textarea class="form-control form-control-glass bg-transparent text-white border-secondary" id="letterBody" rows="8" placeholder="Escribe aquí lo que sientes, sin miedos ni juicios..." required></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-medium text-light d-block">¿Qué sentimientos identificas? (Etiquetas) <span class="text-danger">*</span></label>
+                                <div class="d-flex flex-wrap gap-2" id="tagContainer">
+                                    <!-- Tags injected by JS -->
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-medium text-light d-block">¿Con quién quieres compartir esto? (Destinatario) <span class="text-danger">*</span></label>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <input type="radio" class="btn-check" name="recipient" id="destCommunity" autocomplete="off" value="community" checked>
+                                        <label class="btn btn-outline-secondary w-100 h-100 text-start p-3 recipient-label" for="destCommunity">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fa-solid fa-users text-primary fs-4 me-3"></i>
+                                                <h5 class="mb-0 text-white">Comunidad</h5>
+                                            </div>
+                                            <small class="text-muted">Match aleatorio con un usuario empático de la plataforma.</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="radio" class="btn-check" name="recipient" id="destProfessional" autocomplete="off" value="professional">
+                                        <label class="btn btn-outline-secondary w-100 h-100 text-start p-3 recipient-label" for="destProfessional">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fa-solid fa-user-doctor text-info fs-4 me-3"></i>
+                                                <h5 class="mb-0 text-white">Profesional</h5>
+                                            </div>
+                                            <small class="text-muted">Match electivo con un profesional de la salud mental.</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <label class="form-label fw-medium text-light d-block">Privacidad de la carta <span class="text-danger">*</span></label>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <input type="radio" class="btn-check" name="visibility" id="visPublic" autocomplete="off" value="public" checked>
+                                        <label class="btn btn-outline-secondary w-100 h-100 text-start p-3 recipient-label" for="visPublic">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fa-solid fa-eye text-success fs-4 me-3"></i>
+                                                <h5 class="mb-0 text-white">Pública (Visible en el Feed)</h5>
+                                            </div>
+                                            <small class="text-muted">Tu carta aparecerá en la sección "Comunidad" de forma anónima para que otros puedan responderte.</small>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="radio" class="btn-check" name="visibility" id="visPrivate" autocomplete="off" value="private">
+                                        <label class="btn btn-outline-secondary w-100 h-100 text-start p-3 recipient-label" for="visPrivate">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fa-solid fa-eye-slash text-warning fs-4 me-3"></i>
+                                                <h5 class="mb-0 text-white">Privada</h5>
+                                            </div>
+                                            <small class="text-muted">No aparecerá en el feed público. Solo el destinatario la recibirá y te responderá en privado.</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="button" class="btn btn-link text-secondary text-decoration-none" onclick="app.navigate('home')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary btn-glow px-5 rounded-pill">
+                                    <i class="fa-regular fa-paper-plane me-2"></i> Enviar Carta
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Matches / Feed -->
+        <section id="matches" class="view-section d-none fade-in">
+            <div class="py-4">
+                <div class="d-flex justify-content-between align-items-center mb-5">
+                    <div>
+                        <h2 class="fw-bold m-0">Comunidad</h2>
+                        <p class="text-secondary mb-0 mt-1">Cartas de otros usuarios que hacen match con tus intereses.</p>
+                    </div>
+                    <button class="btn btn-sm btn-outline-light glass-btn rounded-pill px-3" onclick="app.navigate('compose')">
+                        <i class="fa-solid fa-plus me-1"></i> Nueva Carta
+                    </button>
+                </div>
+
+                <!-- Tabs for filtering -->
+                <ul class="nav nav-pills custom-tabs mb-4" id="matchTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill px-4" data-filter="all">Todos</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-4" data-filter="community">Comunidad</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-4" data-filter="professional">Profesionales</button>
+                    </li>
+                </ul>
+
+                <div class="row g-4" id="matchesContainer">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Inbox / Private Mailbox -->
+        <section id="inbox" class="view-section d-none fade-in">
+            <div class="py-4">
+                <div class="d-flex justify-content-between align-items-center mb-5">
+                    <div>
+                        <h2 class="fw-bold m-0">Buzón Privado</h2>
+                        <p class="text-secondary mb-0 mt-1">Tus respuestas directas y mensajes privados.</p>
+                    </div>
+                </div>
+
+                <div class="row g-4" id="inboxContainer">
+                    <!-- Inbox messages injected by JS -->
+                </div>
+            </div>
+        </section>
+        <!-- SECTION: Sent Letters / Mis Cartas -->
+        <section id="sent" class="view-section d-none fade-in">
+            <div class="py-4">
+                <div class="d-flex justify-content-between align-items-center mb-5">
+                    <div>
+                        <h2 class="fw-bold m-0">Mis Cartas</h2>
+                        <p class="text-secondary mb-0 mt-1">Las cartas de desahogo que has enviado al sistema.</p>
+                    </div>
+                </div>
+
+                <div class="row g-4" id="sentContainer">
+                    <!-- Sent letters injected by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3 z-index-toast">
+        <div id="replyToast" class="toast glass-panel border-0 fade" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-transparent text-white border-bottom border-secondary border-opacity-25">
+                <i class="fa-solid fa-envelope text-info me-2"></i>
+                <strong class="me-auto">Nuevo Mensaje</strong>
+                <small class="text-muted">Justo ahora</small>
+                <button type="button" class="btn-close btn-close-white" onclick="document.getElementById('replyToast').classList.remove('show')"></button>
+            </div>
+            <div class="toast-body text-light">
+                Tienes una nueva respuesta en tu buzón privado.
+                <div class="mt-2 pt-2 border-top border-secondary border-opacity-25">
+                    <button type="button" class="btn btn-sm btn-primary btn-glow rounded-pill px-3" onclick="app.navigate('inbox'); document.getElementById('replyToast').classList.remove('show');">Ver mensaje</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="newLetterToast" class="toast glass-panel border-0 fade" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-transparent text-white border-bottom border-secondary border-opacity-25">
+                <i class="fa-solid fa-paper-plane text-success me-2"></i>
+                <strong class="me-auto">Carta Enviada</strong>
+                <small class="text-muted">Justo ahora</small>
+                <button type="button" class="btn-close btn-close-white" onclick="document.getElementById('newLetterToast').classList.remove('show')"></button>
+            </div>
+            <div class="toast-body text-light">
+                ¡Tu carta ha sido enviada con éxito y está buscando un match!
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay for Matching Animation -->
+    <div id="matchingOverlay" class="position-fixed top-0 start-0 w-100 h-100 d-none justify-content-center align-items-center z-index-toast glass-overlay">
+        <div class="text-center">
+            <div class="matching-radar mb-4">
+                <div class="radar-circle"></div>
+                <div class="radar-circle"></div>
+                <div class="radar-circle"></div>
+                <i class="fa-solid fa-satellite-dish text-primary fs-1 position-relative z-index-1"></i>
+            </div>
+            <h3 class="fw-bold text-white mb-2" id="matchingTitle">Buscando el match perfecto...</h3>
+            <p class="text-secondary" id="matchingSubtitle">Analizando etiquetas de la carta.</p>
+        </div>
+    </div>
+
+    <!-- Custom Reply Modal -->
+    <div id="customReplyModal" class="custom-modal-overlay d-none">
+        <div class="custom-modal-dialog glass-panel border-secondary border-opacity-25 shadow-lg">
+            <div class="p-4 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-white mb-0">Responder Carta</h5>
+                <button type="button" class="btn-close btn-close-white" onclick="app.closeCustomModal()"></button>
+            </div>
+            <div class="p-4">
+                <div class="mb-3">
+                    <h6 class="text-secondary mb-1">Carta original:</h6>
+                    <p class="text-light fst-italic border-start border-3 border-primary ps-3 mb-4" id="customReplyModalOriginalText"></p>
+                </div>
+                <form id="customReplyForm">
+                    <input type="hidden" id="customReplyToMatchId">
+                    <div class="mb-3">
+                        <label for="customReplyBody" class="form-label fw-medium text-light">Tu respuesta</label>
+                        <textarea class="form-control form-control-glass bg-transparent text-white border-secondary" id="customReplyBody" rows="5" placeholder="Escribe un mensaje de apoyo o consejo..." required></textarea>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="button" class="btn btn-link text-secondary text-decoration-none" onclick="app.closeCustomModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary btn-glow rounded-pill px-4">Enviar Respuesta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-bottom-nav d-lg-none glass-nav">
+        <a href="#" class="nav-item active" id="mob-nav-home" onclick="app.navigate('home')">
+            <i class="fa-solid fa-house"></i><span>Inicio</span>
+        </a>
+        <a href="#" class="nav-item" id="mob-nav-matches" onclick="app.navigate('matches')">
+            <i class="fa-solid fa-users"></i><span>Comunidad</span>
+        </a>
+        <a href="#" class="nav-item compose-btn" id="mob-nav-compose" onclick="app.navigate('compose')">
+            <i class="fa-solid fa-plus"></i>
+        </a>
+        <a href="#" class="nav-item" id="mob-nav-inbox" onclick="app.navigate('inbox')">
+            <i class="fa-solid fa-inbox"></i><span>Buzón</span>
+        </a>
+        <a href="#" class="nav-item" id="mob-nav-sent" onclick="app.navigate('sent')">
+            <i class="fa-solid fa-paper-plane"></i><span>Enviados</span>
+        </a>
+    </nav>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmxc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
