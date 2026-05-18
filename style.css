@@ -266,6 +266,78 @@ h1, h2, h3, h4, h5, h6 {
     justify-content: center;
     align-items: center;
 }
+
+/* Premium Features Styles */
+.premium-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(10, 10, 20, 0.85);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transition: opacity 0.3s ease;
+}
+
+.color-option {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--glass-border);
+    transition: all 0.2s ease;
+}
+
+.color-option:hover {
+    transform: scale(1.1);
+}
+
+.color-option.active {
+    border-color: var(--bs-warning);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    transform: scale(1.1);
+}
+
+/* Custom Backgrounds for Premium Cards */
+.custom-bg-default { /* Default glass panel */ }
+.custom-bg-sunset {
+    background: linear-gradient(135deg, rgba(248, 113, 113, 0.15), rgba(251, 191, 36, 0.15)) !important;
+    border-color: rgba(251, 191, 36, 0.3) !important;
+}
+.custom-bg-ocean {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(52, 211, 153, 0.15)) !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+}
+.custom-bg-lavender {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(244, 114, 182, 0.15)) !important;
+    border-color: rgba(167, 139, 250, 0.3) !important;
+}
+.custom-bg-midnight {
+    background: linear-gradient(135deg, rgba(30, 27, 75, 0.4), rgba(49, 46, 129, 0.4)) !important;
+    border-color: rgba(49, 46, 129, 0.5) !important;
+}
+.custom-bg-emerald {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.15), rgba(6, 95, 70, 0.15)) !important;
+    border-color: rgba(52, 211, 153, 0.3) !important;
+}
+.custom-bg-rose {
+    background: linear-gradient(135deg, rgba(251, 113, 133, 0.15), rgba(159, 18, 57, 0.15)) !important;
+    border-color: rgba(251, 113, 133, 0.3) !important;
+}
+.custom-bg-amber {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(180, 83, 9, 0.15)) !important;
+    border-color: rgba(251, 191, 36, 0.3) !important;
+}
+
+/* Fake Ads */
+.fake-ad {
+    animation: fadeIn 0.5s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
 .radar-circle {
     position: absolute;
     width: 100%;

@@ -36,6 +36,7 @@ const APP_DATA = {
 // Main App Logic
 const app = {
     currentView: 'home',
+    isPremium: false,
     
     init() {
         this.initTheme();
@@ -45,6 +46,7 @@ const app = {
         this.renderSent();
         this.setupEventListeners();
         this.updateBadge();
+        this.updateLimitIndicator();
     },
 
     // Theme Management
@@ -86,6 +88,99 @@ const app = {
                 btn.classList.add('text-white');
             }
         }
+    },
+
+    togglePremium() {
+        this.isPremium = !this.isPremium;
+        
+        const btn = document.getElementById('premiumToggleBtn');
+        const text = document.getElementById('premiumToggleText');
+        const colorOverlay = document.getElementById('premiumColorOverlay');
+        
+        if(this.isPremium) {
+            btn.classList.remove('btn-outline-warning');
+            btn.classList.add('btn-warning');
+            text.textContent = 'Premium';
+            if(colorOverlay) {
+                colorOverlay.classList.remove('d-flex');
+                colorOverlay.classList.add('d-none');
+            }
+        } else {
+            btn.classList.add('btn-outline-warning');
+            btn.classList.remove('btn-warning');
+            text.textContent = 'Gratis';
+            if(colorOverlay) {
+                colorOverlay.classList.remove('d-none');
+                colorOverlay.classList.add('d-flex');
+            }
+            // Reset color selection if disabled
+            document.querySelectorAll('.color-option').forEach(el => el.classList.remove('active'));
+            document.querySelector('.color-option[data-color="default"]').classList.add('active');
+            document.getElementById('letterColor').value = 'default';
+        }
+        
+        this.updateLimitIndicator();
+        
+        // Refresh views to show/hide ads
+        if(this.currentView === 'matches') this.renderMatches();
+        
+        this.showAlert(this.isPremium ? '¡Has activado el Modo Premium! Disfruta de funciones exclusivas.' : 'Has vuelto al Modo Gratuito.', 'Cambio de Plan');
+    },
+
+    showAlert(message, title = 'Aviso') {
+        const modal = document.getElementById('customAlertModal');
+        const titleEl = document.getElementById('customAlertTitle');
+        const msgEl = document.getElementById('customAlertMessage');
+        
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.textContent = message;
+        
+        if (modal) {
+            modal.classList.remove('d-none');
+            setTimeout(() => modal.classList.add('active'), 10);
+        } else {
+            alert(message); // Fallback
+        }
+    },
+
+    updateLimitIndicator() {
+        // Desktop
+        const badge = document.getElementById('limitIndicatorBadge');
+        const bar = document.getElementById('limitIndicatorBar');
+        // Mobile
+        const badgeMobile = document.getElementById('limitIndicatorBadgeMobile');
+        const barMobile = document.getElementById('limitIndicatorBarMobile');
+        
+        if(!badge || !bar) return;
+
+        const updateElements = (bg, br) => {
+            if(this.isPremium) {
+                bg.textContent = 'Envío Ilimitado (Premium)';
+                bg.className = 'badge bg-warning text-dark mb-2';
+                br.style.width = '100%';
+                br.className = 'progress-bar bg-warning';
+            } else {
+                const limit = 3;
+                const sent = APP_DATA.sentLetters.length;
+                const remaining = Math.max(0, limit - sent);
+                
+                bg.textContent = `${remaining} cartas restantes hoy`;
+                
+                if (remaining === 0) {
+                    bg.className = 'badge bg-danger mb-2';
+                    br.className = 'progress-bar bg-danger';
+                } else {
+                    bg.className = 'badge bg-secondary mb-2';
+                    br.className = 'progress-bar bg-primary';
+                }
+                
+                const percentage = Math.min(100, (sent / limit) * 100);
+                br.style.width = `${percentage}%`;
+            }
+        };
+
+        updateElements(badge, bar);
+        if(badgeMobile && barMobile) updateElements(badgeMobile, barMobile);
     },
 
     showToast(toastId) {
@@ -187,6 +282,19 @@ const app = {
             });
         });
 
+        // Color Picker Logic
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                if(!this.isPremium) {
+                    this.showAlert('Personalizar el color de tus cartas es una función exclusiva para usuarios Premium.', 'Función Premium');
+                    return;
+                }
+                document.querySelectorAll('.color-option').forEach(el => el.classList.remove('active'));
+                e.target.classList.add('active');
+                document.getElementById('letterColor').value = e.target.getAttribute('data-color');
+            });
+        });
+
         // Reply Form Submission
         const customReplyForm = document.getElementById('customReplyForm');
         if(customReplyForm) {
@@ -197,15 +305,22 @@ const app = {
     },
 
     handleLetterSubmit() {
+        // Enforce limit for free users
+        if(!this.isPremium && APP_DATA.sentLetters.length >= 3) {
+            this.showAlert('Has alcanzado el límite de 3 cartas diarias para cuentas gratuitas. ¡Actualízate a Premium para enviar cartas ilimitadas y personalizar su diseño!', 'Límite Alcanzado');
+            return;
+        }
+
         const title = document.getElementById('letterTitle').value || 'Sin título';
         const body = document.getElementById('letterBody').value;
         const selectedTagsInputs = document.querySelectorAll('input[name="tags"]:checked');
         const selectedTags = Array.from(selectedTagsInputs).map(input => input.value);
         const recipient = document.querySelector('input[name="recipient"]:checked').value;
         const visibility = document.querySelector('input[name="visibility"]:checked').value;
+        const letterColor = document.getElementById('letterColor').value;
 
         if(selectedTags.length === 0) {
-            alert('Por favor selecciona al menos una etiqueta para que podamos conectarte adecuadamente.');
+            this.showAlert('Por favor selecciona al menos una etiqueta para que podamos conectarte adecuadamente.', 'Faltan Etiquetas');
             return;
         }
 
@@ -217,9 +332,28 @@ const app = {
         overlay.classList.remove('d-none');
         overlay.classList.add('d-flex');
 
+        // Priority matching for Premium users (1s instead of 2.5s)
+        const matchDelay = this.isPremium ? 1000 : 2500;
+        if(this.isPremium) {
+            titleEl.textContent = '⭐ Match Prioritario Premium';
+            titleEl.classList.add('text-warning');
+            subtitleEl.textContent = 'Conectando rápidamente con la comunidad...';
+            document.querySelectorAll('.radar-circle').forEach(el => el.style.borderColor = 'var(--bs-warning)');
+            const radarIcon = document.querySelector('.matching-radar i');
+            if(radarIcon) radarIcon.classList.replace('text-primary', 'text-warning');
+        } else {
+            titleEl.textContent = 'Buscando el match perfecto...';
+            titleEl.classList.remove('text-warning');
+            subtitleEl.textContent = 'Analizando etiquetas de la carta.';
+            document.querySelectorAll('.radar-circle').forEach(el => el.style.borderColor = 'var(--bs-primary)');
+            const radarIcon = document.querySelector('.matching-radar i');
+            if(radarIcon) radarIcon.classList.replace('text-warning', 'text-primary');
+        }
+
         // Simulate Match Process Animation
         setTimeout(() => {
             titleEl.textContent = '¡Carta Enviada!';
+            titleEl.classList.remove('text-warning');
             subtitleEl.textContent = recipient === 'community' 
                 ? 'Hemos conectado tu carta con la comunidad de manera ' + (visibility === 'public' ? 'pública' : 'privada') + '.' 
                 : 'Tu carta ha sido enviada al profesional de manera segura.';
@@ -233,7 +367,9 @@ const app = {
                 type: recipient,
                 visibility: visibility,
                 date: 'Justo ahora',
-                author: 'Tú'
+                author: 'Tú',
+                color: letterColor,
+                isPremiumAuthor: this.isPremium
             };
             APP_DATA.sentLetters.unshift(sentLetter);
 
@@ -243,11 +379,18 @@ const app = {
                 APP_DATA.matches.unshift(publicMatch);
             }
             
+            // Update limit indicator after sending
+            this.updateLimitIndicator();
+            
             setTimeout(() => {
                 // Reset form
                 document.getElementById('letterForm').reset();
                 titleEl.textContent = 'Buscando el match perfecto...';
+                titleEl.classList.remove('text-warning');
                 subtitleEl.textContent = 'Analizando etiquetas de la carta.';
+                document.querySelectorAll('.radar-circle').forEach(el => el.style.borderColor = 'var(--bs-primary)');
+                const radarIcon = document.querySelector('.matching-radar i');
+                if(radarIcon) radarIcon.classList.replace('text-warning', 'text-primary');
                 
                 // Hide overlay and navigate to Home or Inbox to wait for the response
                 overlay.classList.add('d-none');
@@ -263,7 +406,7 @@ const app = {
                 
             }, 2000);
 
-        }, 2500);
+        }, matchDelay);
     },
 
     simulateIncomingMessage(relatedTitle) {
@@ -315,9 +458,36 @@ const app = {
             return;
         }
 
-        container.innerHTML = filteredMatches.map(match => `
+        container.innerHTML = filteredMatches.map((match, index) => {
+            
+            // Insert fake ads more often if not premium (every 2 items)
+            let adHtml = '';
+            if(!this.isPremium && index % 2 === 1) {
+                const ads = [
+                    { title: 'Sanar desde Adentro', desc: 'Un libro práctico sobre cómo gestionar la ansiedad.', icon: 'fa-book-open-reader', btn: 'Leer primer capítulo' },
+                    { title: 'Terapia 24/7 en Línea', desc: 'Conecta con profesionales de la salud mental hoy mismo.', icon: 'fa-user-doctor', btn: 'Agendar cita' },
+                    { title: 'Meditación Guiada', desc: 'Prueba la nueva app de relajación para mejorar tu sueño.', icon: 'fa-headphones', btn: 'Probar Gratis' }
+                ];
+                const ad = ads[Math.floor(index / 2) % ads.length];
+                
+                adHtml = `
+                    <div class="col-md-6 mb-4 fake-ad">
+                        <div class="card glass-panel h-100 border-0 p-1 bg-soft-primary bg-opacity-10 position-relative overflow-hidden" style="border: 1px dashed rgba(var(--bs-primary-rgb), 0.3) !important;">
+                            <span class="badge bg-secondary position-absolute top-0 end-0 m-2" style="font-size:0.6rem; opacity:0.7">Anuncio Patrocinado</span>
+                            <div class="card-body p-4 text-center d-flex flex-column justify-content-center align-items-center">
+                                <i class="fa-solid ${ad.icon} display-4 text-primary mb-3 opacity-50"></i>
+                                <h6 class="fw-bold text-light">${ad.title}</h6>
+                                <p class="text-secondary small mb-3">${ad.desc}</p>
+                                <button class="btn btn-sm btn-primary rounded-pill px-4">${ad.btn}</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return adHtml + `
             <div class="col-md-6 mb-4">
-                <div class="card glass-panel h-100 match-card border-0">
+                <div class="card glass-panel h-100 match-card border-0 custom-bg-${match.color || 'default'}">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <div class="d-flex align-items-center gap-2">
@@ -325,7 +495,10 @@ const app = {
                                     <i class="fa-solid ${match.type === 'community' ? 'fa-users text-primary' : 'fa-user-doctor text-info'}"></i>
                                 </div>
                                 <div>
-                                    <h6 class="mb-0 fw-bold text-white">${match.author}</h6>
+                                    <h6 class="mb-0 fw-bold text-white">
+                                        ${match.author} 
+                                        ${match.isPremiumAuthor ? '<i class="fa-solid fa-crown text-warning ms-1" title="Usuario Premium"></i>' : ''}
+                                    </h6>
                                     <small class="text-secondary">${match.date}</small>
                                 </div>
                             </div>
@@ -358,7 +531,8 @@ const app = {
                     </div>
                 </div>
             </div>
-        `).join('');
+            `;
+        }).join('');
     },
 
     openReplyModal(matchId) {
@@ -407,7 +581,7 @@ const app = {
 
         // Simulate sending reply
         setTimeout(() => {
-            alert(`Tu respuesta ha sido enviada con éxito. Llegará a su buzón privado.`);
+            this.showAlert('Tu respuesta ha sido enviada con éxito. Llegará a su buzón privado.', 'Mensaje Enviado');
         }, 300);
     },
 
@@ -495,7 +669,7 @@ const app = {
 
         container.innerHTML = APP_DATA.sentLetters.map(letter => `
             <div class="col-md-6 mb-4">
-                <div class="card glass-panel h-100 match-card border-0 opacity-75">
+                <div class="card glass-panel h-100 match-card border-0 opacity-75 custom-bg-${letter.color || 'default'}">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <div class="d-flex align-items-center gap-2">

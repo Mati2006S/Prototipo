@@ -33,6 +33,9 @@
                 <span class="gradient-text">DearSomeone</span>
             </a>
             <div class="d-flex align-items-center gap-3 ms-auto me-lg-0 order-lg-3">
+                <button id="premiumToggleBtn" class="btn btn-sm btn-outline-warning rounded-pill" onclick="app.togglePremium()" title="Cambiar a Premium">
+                    <i class="fa-solid fa-crown"></i> <span id="premiumToggleText" class="d-none d-sm-inline">Gratis</span>
+                </button>
                 <button id="themeToggleBtn" class="btn btn-link text-decoration-none p-0 text-white" onclick="app.toggleTheme()" title="Cambiar tema">
                     <i class="fa-solid fa-sun fs-5" id="themeIcon"></i>
                 </button>
@@ -133,9 +136,21 @@
                         <p class="text-secondary">Escribe lo que tienes en mente. Todo lo que pongas aquí es un paso hacia sentirte mejor.</p>
                     </div>
 
-                    <div class="glass-panel rounded-4 p-4 p-md-5">
+                    <div class="glass-panel rounded-4 p-4 p-md-5 position-relative">
+                        <div class="position-absolute top-0 end-0 mt-4 me-4 text-end d-none d-md-block">
+                            <span class="badge bg-secondary mb-2" id="limitIndicatorBadge">3 cartas restantes hoy</span>
+                            <div class="progress" style="height: 4px; width: 150px; background-color: rgba(255,255,255,0.1);">
+                                <div class="progress-bar bg-primary" id="limitIndicatorBar" role="progressbar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="d-md-none mb-4 text-center">
+                            <span class="badge bg-secondary mb-2" id="limitIndicatorBadgeMobile">3 cartas restantes hoy</span>
+                            <div class="progress mx-auto" style="height: 4px; width: 80%; background-color: rgba(255,255,255,0.1);">
+                                <div class="progress-bar bg-primary" id="limitIndicatorBarMobile" role="progressbar" style="width: 0%;"></div>
+                            </div>
+                        </div>
                         <form id="letterForm">
-                            <div class="mb-4">
+                            <div class="mb-4 mt-md-4">
                                 <label for="letterTitle" class="form-label fw-medium text-light">Título (Opcional)</label>
                                 <input type="text" class="form-control form-control-glass bg-transparent text-white border-secondary" id="letterTitle" placeholder="Ej: Hoy ha sido un día difícil...">
                             </div>
@@ -202,6 +217,31 @@
                                         </label>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div class="mb-5 position-relative">
+                                <label class="form-label fw-medium text-light d-flex align-items-center gap-2">
+                                    Diseño de Carta <i class="fa-solid fa-crown text-warning" title="Función Premium"></i>
+                                </label>
+                                <p class="text-secondary small mb-3">Dale un toque único a tu carta eligiendo un fondo personalizado.</p>
+                                
+                                <div class="premium-overlay d-flex flex-column justify-content-center align-items-center rounded-3 z-index-1" id="premiumColorOverlay">
+                                    <i class="fa-solid fa-lock fs-2 mb-2 text-warning"></i>
+                                    <span class="fw-bold text-white">Exclusivo Premium</span>
+                                    <small class="text-light text-center px-3 mt-1">Actualiza para personalizar el diseño de tus cartas.</small>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-3" id="colorPickerContainer">
+                                    <div class="color-option active" data-color="default" style="background: var(--glass-bg);"></div>
+                                    <div class="color-option" data-color="sunset" style="background: linear-gradient(135deg, rgba(248, 113, 113, 0.2), rgba(251, 191, 36, 0.2));"></div>
+                                    <div class="color-option" data-color="ocean" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(52, 211, 153, 0.2));"></div>
+                                    <div class="color-option" data-color="lavender" style="background: linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(244, 114, 182, 0.2));"></div>
+                                    <div class="color-option" data-color="midnight" style="background: linear-gradient(135deg, rgba(30, 27, 75, 0.5), rgba(49, 46, 129, 0.5));"></div>
+                                    <div class="color-option" data-color="emerald" style="background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(6, 95, 70, 0.2));"></div>
+                                    <div class="color-option" data-color="rose" style="background: linear-gradient(135deg, rgba(251, 113, 133, 0.2), rgba(159, 18, 57, 0.2));"></div>
+                                    <div class="color-option" data-color="amber" style="background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(180, 83, 9, 0.2));"></div>
+                                </div>
+                                <input type="hidden" id="letterColor" value="default">
                             </div>
 
                             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -349,6 +389,16 @@
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div id="customAlertModal" class="custom-modal-overlay d-none">
+        <div class="custom-modal-dialog glass-panel border-secondary border-opacity-25 shadow-lg text-center p-4">
+            <i class="fa-solid fa-circle-exclamation text-warning display-4 mb-3"></i>
+            <h5 class="fw-bold text-white mb-3" id="customAlertTitle">Aviso</h5>
+            <p class="text-secondary mb-4" id="customAlertMessage"></p>
+            <button class="btn btn-primary btn-glow rounded-pill px-4" onclick="document.getElementById('customAlertModal').classList.remove('active'); setTimeout(() => document.getElementById('customAlertModal').classList.add('d-none'), 300);">Entendido</button>
         </div>
     </div>
 
